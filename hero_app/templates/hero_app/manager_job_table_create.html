@@ -1,0 +1,205 @@
+{% extends "hero_app/base.html" %}
+{% load static %}
+{% comment %} 
+{% block content %}
+<form method="POST" id="form">
+    {% csrf_token %}
+    <div>
+        <input type="text" name="table_name">
+        <input type="date" name="table_start_date">
+        <input type="date" name="table_end_date">
+    </div>
+    <button type="button" id="add_button">ジョブ追加</button>
+    <ul id="job_wrapper">
+
+    </ul>
+    <button type="submit">送信</button>
+</form>
+ {% endcomment %}
+
+
+
+
+
+
+
+{% block content %}
+<h2>JobTable 作成</h2>
+<form method="post">
+    {% csrf_token %}
+    <fieldset>
+        <legend>基本情報</legend>
+        {{ parent_form.as_p }}
+    </fieldset>
+    <hr>
+
+    <h3>Jobs</h3>
+    {{ formset.management_form }}
+
+    <div id="job-forms-container">
+        {% for form in formset %}
+            <div class="job-form-row" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+                {{ form.non_field_errors }}
+                {% for field in form.hidden_fields %}
+                    {{ field }}
+                {% endfor %}
+
+                {% for field in form.visible_fields %}
+                    <div class="field-wrapper">
+                        {{ field.label_tag }} {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+
+                <div class="field-wrapper">
+                    <label>同時開催グループ</label>
+                    <select class="ui-group-select form-control">
+                        <option value="">-- グループなし --</option>
+                        <option value="NEW">＋ 新規グループを作成</option>
+                        </select>
+                </div>
+
+                {% if formset.can_delete and form.instance.pk %}
+                    <div class="field-wrapper">
+                        {{ form.DELETE.label_tag }} {{ form.DELETE }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div id="empty-form" style="display:none;">
+        <div class="job-form-row" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+            {% for field in formset.empty_form.hidden_fields %}
+                {{ field }}
+            {% endfor %}
+            {% for field in formset.empty_form.visible_fields %}
+                <div class="field-wrapper">
+                    {{ field.label_tag }} {{ field }}
+                </div>
+            {% endfor %}
+            <div class="field-wrapper">
+                <label>同時開催グループ</label>
+                <select class="ui-group-select form-control">
+                    <option value="">-- グループなし --</option>
+                    <option value="NEW">＋ 新規グループを作成</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" id="add-job-button">＋ Jobを追加</button>
+    <hr>
+    <button type="submit">保存</button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    let groupCounter = 1; // グループ名生成用カウンタ
+    const existingGroups = {}; // 現在存在するグループ {id: name}
+
+    // --- ヘルパー関数 ---
+
+    // 全てのセレクトボックスの選択肢を更新する関数
+    function updateAllGroupSelects() {
+        const selects = document.querySelectorAll('.ui-group-select');
+        selects.forEach(select => {
+            const currentValue = select.value; # 現在の選択を保持
+
+            // 既存のグループオプションを一度クリア（固定オプション以外）
+            while (select.options.length > 2) {
+                select.remove(2);
+            }
+
+            // 現在のグループリストに基づいてオプションを再生成
+            for (const [gid, gname] of Object.entries(existingGroups)) {
+                const option = new Option(gname, gid);
+                select.add(option);
+            }
+
+            // 保持していた選択状態を復元（もしそのグループがまだあれば）
+            if (currentValue && existingGroups[currentValue]) {
+                select.value = currentValue;
+            } else if (currentValue === 'NEW') {
+                 // NEWのままなら何もしない（後続処理で設定されるため）
+            } else {
+                select.value = ""; # 該当グループがなければリセット
+            }
+        });
+    }
+
+    // セレクトボックスの変更イベントハンドラ
+    function handleGroupChange(event) {
+        const select = event.target;
+        const row = select.closest('.job-form-row');
+        const hiddenInput = row.querySelector('.real-group-id');
+
+        if (select.value === 'NEW') {
+            // 新規グループ作成処理
+            const newGroupId = 'g_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const newGroupName = 'グループ #' + (groupCounter++);
+            
+            // グループ管理に追加
+            existingGroups[newGroupId] = newGroupName;
+            
+            // 全てのセレクトボックスを更新
+            updateAllGroupSelects();
+            
+            // この行の選択を新規グループに設定
+            select.value = newGroupId;
+            hiddenInput.value = newGroupId;
+
+        } else {
+            // 既存グループまたは "なし" を選択した場合
+            hiddenInput.value = select.value;
+        }
+    }
+
+    // 新しい行にイベントリスナーを設定する関数
+    function setupRow(rowElement) {
+        const select = rowElement.querySelector('.ui-group-select');
+        select.addEventListener('change', handleGroupChange);
+        // 初期表示時に選択肢を同期
+        updateAllGroupSelects();
+    }
+
+    // --- 初期化処理 ---
+    
+    // 既存の行に対してセットアップ
+    document.querySelectorAll('.job-form-row').forEach(setupRow);
+
+    // Addボタンの処理（前回のコードをベースに拡張）
+    const addBtn = document.getElementById('add-job-button');
+    const container = document.getElementById('job-forms-container');
+    const totalFormsInput = document.getElementById('id_jobs-TOTAL_FORMS');
+    const emptyFormTemplate = document.getElementById('empty-form').innerHTML;
+
+    addBtn.addEventListener('click', function() {
+        const currentFormCount = parseInt(totalFormsInput.value);
+        const newFormHtml = emptyFormTemplate.replace(/__prefix__/g, currentFormCount);
+        container.insertAdjacentHTML('beforeend', newFormHtml);
+        totalFormsInput.value = currentFormCount + 1;
+
+        // 追加された最後の行を取得してセットアップ
+        const newRow = container.lastElementChild;
+        setupRow(newRow);
+    });
+});
+</script>
+{% endblock content %}
+{% comment %} 
+{% block js %}
+<script src={% static "hero_app/js/manager_job_table_create.js" %}></script>
+{% endblock js %} {% endcomment %}
+
+
+{% comment %} 
+<div>
+<input type="text" name="j1name">
+<input type="number" name="required_member_count">
+<input type="datetime-local" name="j1start_datetime">
+<input type="datetime-local" name="j1end_datetime">
+<select name="j1sub_job" id="j1sub_job">
+</select>
+</div>
+m {% endcomment %}

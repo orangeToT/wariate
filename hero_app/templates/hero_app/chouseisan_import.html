@@ -1,0 +1,19 @@
+{% extends "hero_app/base.html" %}
+{% load static %}
+
+
+{% block content %}
+インポートする前に、以下の手順を実施してください。
+<ul>
+    <li>メンバーの名前が、「{ブロック}{空白またはなし}{名前}」になっていること (ex. A120佐藤, 旧印 田中 )</li>
+    <li>仕事の名前のフォーマットが「{月}/{日}({曜日}) {時}:{分}～」になっていること。 (ex. 11/18(火) 20:00〜)</li>
+</ul>   
+<form method="post">
+    {% csrf_token %}
+    <div>
+        <label for="id_file">URLの?h=</label>
+        <input type="text" name="url" required>
+    </div>
+    <button type="submit">インポート</button>
+</form>
+{% endblock content %}

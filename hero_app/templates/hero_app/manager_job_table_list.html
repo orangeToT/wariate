@@ -1,0 +1,15 @@
+{% extends "hero_app/base.html" %}
+{% load static %}
+
+
+{% block content %}
+{% for job_table in object_list %}
+    <div>
+        <a href="{% url "hero_app:manager_job_table_detail" job_table.pk %}">{{ job_table.name }}</a>
+        <p>Start Date: {{ job_table.start_date }}</p>
+        <p>End Date: {{ job_table.end_date }}</p>
+    </div>
+{% empty %}
+        <p>No job tables available.</p>
+{% endfor %}
+{% endblock content %}

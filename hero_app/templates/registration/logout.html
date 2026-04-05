@@ -1,0 +1,10 @@
+{% extends "hero_app/base.html" %}
+{% load static %}
+
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+</form>
+{% endblock content %}

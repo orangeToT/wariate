@@ -1,0 +1,10 @@
+{% extends "hero_app/base.html" %}
+{% load static %}
+
+{% block content %}
+    <a href="{% url "hero_app:login" %}">ログイン</a><br>
+    <a href="{% url "hero_app:logout" %}">ログアウト</a><br>
+    <a href="{% url "hero_app:chouseisan_import" %}">調整さんインポート</a><br>
+    <a href="{% url "hero_app:member_import" %}">メンバーインポート</a>
+    <a href="{% url "hero_app:manager_job_table_list" %}">ジョブテーブル一覧</a>
+{% endblock content %}

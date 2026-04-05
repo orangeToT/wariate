@@ -1,0 +1,32 @@
+{% extends "hero_app/base.html" %}
+{% load static %}
+
+
+{% block content %}
+<h2>{{ object.name }}</h2>
+<p>Start Date: {{ object.start_date }}</p>
+<p>End Date: {{ object.end_date }}</p>
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit" name="table_id" value="{{ object.pk }}">Solve This JobTable</button>
+</form>
+{% for job in object.job.all %}
+{{job.name}} ({{ job.start_datetime }} - {{ job.end_datetime }})<br>
+  <strong>Assignments:</strong><br>
+  <ul>
+    {% for assignment in job.assignment.all %}
+      <li>{{ assignment.member.name }}: {{ assignment.role }}</li>
+    {% empty %}
+      <li>No assignments.</li>
+    {% endfor %}
+  </ul>
+  <strong>Availabilities:</strong><br>
+  <ul>
+    {% for availability in job.availability.all %}
+      <li>{{ availability.member.name }}: {{ availability.status }}</li>
+    {% empty %}
+      <li>No availabilities.</li>
+    {% endfor %}
+  </ul>
+{% endfor %}
+{% endblock content %}
