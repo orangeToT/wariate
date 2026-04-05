@@ -53,13 +53,12 @@ class Node:
     dist: Cost = field(default_factory=Cost.inf)
     pot: Cost = None
     nexts: list[Edge] = field(default_factory=list)
-    used = False
+    used: bool = field(default=False)
     prev: Edge = None
 
     def append(self, edge: Edge):
         self.nexts.append(edge)
 
-    # For heap queueing
     def __lt__(self, node: Node):
         return self.dist < node.dist
 

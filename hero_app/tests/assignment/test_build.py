@@ -104,3 +104,12 @@ class BuildTests(TestCase):
             job = next(j for j in self.jobs if j.id == job_node.job_id)
             self.assertIsNotNone(job)
             self.assertEqual(job_node.require, job.required_member_count)
+
+    def test_node_used_is_instance_attribute(self):
+        """Node.used がインスタンス間で共有されないことを確認"""
+        from hero_app.tasks.graph import Node
+
+        node1 = Node()
+        node2 = Node()
+        node1.used = True
+        self.assertFalse(node2.used)
