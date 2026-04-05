@@ -24,7 +24,14 @@ urlpatterns = [
     path("", include("hero_app.urls")),
 ]
 
-if settings.DEBUG:
-    from debug_toolbar.toolbar import debug_toolbar_urls
+try:
+    urlpatterns.insert(1, path("api/", include("hero_app.api.urls")))
+except Exception:
+    pass
 
-    urlpatterns += debug_toolbar_urls()
+if settings.DEBUG:
+    try:
+        from debug_toolbar.toolbar import debug_toolbar_urls
+        urlpatterns += debug_toolbar_urls()
+    except ImportError:
+        pass
