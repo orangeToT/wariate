@@ -4,28 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-All commands use `uv run` as the package manager.
+All commands use `uv run` as the package manager. Run from `backend/`.
 
 ```bash
 # Run dev server
-uv run python manage.py runserver --settings=hero_pj.settings.dev
+cd backend && uv run python manage.py runserver --settings=hero_pj.settings.dev
 
 # Run tests
-uv run python manage.py test --settings=hero_pj.settings.test
+cd backend && uv run python manage.py test --settings=hero_pj.settings.test
 
 # Run a single test module
-uv run python manage.py test hero_app.tests.assignment.test_build --settings=hero_pj.settings.test
+cd backend && uv run python manage.py test hero_app.tests.assignment.test_build --settings=hero_pj.settings.test
 
 # Lint and format
-uv run ruff check --fix
-uv run ruff format
+cd backend && uv run ruff check --fix
+cd backend && uv run ruff format
 
 # Migrations
-uv run python manage.py makemigrations --settings=hero_pj.settings.dev
-uv run python manage.py migrate --settings=hero_pj.settings.dev
+cd backend && uv run python manage.py makemigrations --settings=hero_pj.settings.dev
+cd backend && uv run python manage.py migrate --settings=hero_pj.settings.dev
 
 # Django shell
-uv run python manage.py shell_ --settings=hero_pj.settings.dev
+cd backend && uv run python manage.py shell_ --settings=hero_pj.settings.dev
 ```
 
 Settings modules: `hero_pj.settings.dev` (development), `hero_pj.settings.test` (testing), `hero_pj.settings.prod` (production). Always pass `--settings` explicitly since there's no default `DJANGO_SETTINGS_MODULE` set.
