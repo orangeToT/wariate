@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+from datetime import date
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -144,3 +145,6 @@ PRIORITY = (
     "tmp",
     "total",
 )
+
+# 累計割当数の集計開始日
+ASSIGNMENT_BASE_DATE: date = date(2025, 4, 1)

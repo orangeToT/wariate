@@ -48,7 +48,7 @@ def import_availability(url: str, execution_user_id: str):
             name=job,
             start_datetime=make_aware(
                 datetime.strptime(remove_day_of_week(job), "%m/%d %H:%M〜").replace(
-                    year=2025
+                    year=date.today().year
                 )
             ),
             required_member_count=1,
