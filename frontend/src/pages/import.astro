@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ChouseisanImport from '../components/ChouseisanImport';
+import MemberImport from '../components/MemberImport';
+---
+
+<Layout title="インポート">
+  <h1>インポート</h1>
+  <ChouseisanImport client:load />
+  <hr />
+  <MemberImport client:load />
+</Layout>
