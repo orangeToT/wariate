@@ -17,10 +17,17 @@ const { title } = Astro.props;
       <nav>
         <a href="/">ホーム</a>
         <a href="/import">インポート</a>
+        <button id="logout-btn">ログアウト</button>
       </nav>
     </header>
     <main>
       <slot />
     </main>
+  <script>
+    document.getElementById('logout-btn')?.addEventListener('click', () => {
+      localStorage.removeItem('access_token');
+      window.location.href = '/login';
+    });
+  </script>
   </body>
 </html>
