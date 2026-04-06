@@ -1,3 +1,4 @@
+import re
 import requests
 from datetime import date, datetime
 from django.db import transaction
@@ -13,6 +14,15 @@ def remove_day_of_week(date_str: str) -> str:
         end = date_str.index(")")
         return date_str[:start] + date_str[end + 1 :]
     return date_str
+
+
+def _parse_job_datetime(job_str: str) -> datetime:
+    cleaned = remove_day_of_week(job_str).split("〜")[0].strip()
+    m = re.match(r"(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", cleaned)
+    if not m:
+        raise ValueError(f"日時の解析に失敗しました: {job_str!r}")
+    month, day, hour, minute = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
+    return datetime(date.today().year, month, day, hour, minute)
 
 
 def normalize_member(name: str) -> str:
@@ -46,11 +56,7 @@ def import_availability(url: str, execution_user_id: str):
         job_obj = Job.objects.create(
             job_table=jt,
             name=job,
-            start_datetime=make_aware(
-                datetime.strptime(remove_day_of_week(job), "%m/%d %H:%M〜").replace(
-                    year=date.today().year
-                )
-            ),
+            start_datetime=make_aware(_parse_job_datetime(job)),
             required_member_count=1,
         )
         for j, member in enumerate(members):
