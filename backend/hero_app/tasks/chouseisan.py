@@ -60,7 +60,11 @@ def import_availability(url: str, execution_user_id: str):
             required_member_count=1,
         )
         for j, member in enumerate(members):
-            member_obj = Member.objects.get(name=normalize_member(member))
+            normalized = normalize_member(member)
+            try:
+                member_obj = Member.objects.get(name=normalized)
+            except Member.DoesNotExist:
+                raise Member.DoesNotExist(f"メンバーが見つかりません: {normalized!r}")
             status_str = data[i][j]
             if status_str == "◯":
                 status = Availability.Status.CAN_WORK
