@@ -4,6 +4,8 @@ services:
     env_file: .env
     environment:
       - DJANGO_SETTINGS_MODULE=hero_pj.settings.prod
+    ports:
+      - "8000:8000"
     volumes:
       - sqlite_data:/app/data
     restart: unless-stopped
