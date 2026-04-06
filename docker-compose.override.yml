@@ -1,5 +1,6 @@
 services:
   backend:
+    env_file: []
     command: >
       uv run python manage.py runserver 0.0.0.0:8000
       --settings=hero_pj.settings.dev
