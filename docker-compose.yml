@@ -2,6 +2,8 @@ services:
   backend:
     build: ./backend
     env_file: .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=hero_pj.settings.prod
     volumes:
       - sqlite_data:/app/data
     restart: unless-stopped
