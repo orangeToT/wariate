@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
 from .models import (
     Member,
     JobTable,
@@ -21,12 +22,16 @@ admin.site.register(
         SubJob,
         Availability,
         # Assignment,
-        Manager,
         Group,
         Department,
         ExtraAssignmentCount,
     ]
 )
+
+
+@admin.register(Manager)
+class ManagerAdmin(UserAdmin):
+    pass
 
 
 @admin.register(Assignment)
