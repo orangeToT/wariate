@@ -31,7 +31,18 @@ admin.site.register(
 
 @admin.register(Manager)
 class ManagerAdmin(UserAdmin):
-    pass
+    fieldsets = (
+        (None, {"fields": ("username", "password")}),
+        ("所属", {"fields": ("group", "department")}),
+        ("権限", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        ("日時", {"fields": ("last_login", "date_joined")}),
+    )
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": ("username", "password1", "password2", "group", "department"),
+        }),
+    )
 
 
 @admin.register(Assignment)
