@@ -26,7 +26,7 @@ def _parse_job_datetime(job_str: str) -> datetime:
 
 
 def normalize_member(name: str) -> str:
-    return name.replace("　", "").replace(" ", "")
+    return name.replace("　", "").replace(" ", "").upper()
 
 
 @transaction.atomic
